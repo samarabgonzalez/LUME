@@ -38,4 +38,17 @@
     <string name="form_check_favorita">Marcar como favorita</string>
     <string name="form_btn_guardar">Guardar</string>
     <string name="form_msg_guardada">%1$s guardada en tu armario</string>
+
+    <!-- Paso 12 · Detalle (Maestro-Detalle) -->
+    <string name="detalle_cargando">Cargando la prenda…</string>
+    <string name="detalle_color">Color</string>
+    <string name="detalle_talla">Talla</string>
+    <string name="detalle_marca">Marca</string>
+    <string name="detalle_temporada">Temporada</string>
+    <string name="detalle_alta">Añadida</string>
+    <string name="detalle_favorita">Favorita</string>
+    <string name="detalle_btn_eliminar">Eliminar</string>
+    <string name="dialogo_titulo">¿Eliminar prenda?</string>
+    <string name="dialogo_texto">Se borrará de tu armario. Esta acción no se puede deshacer.</string>
+    <string name="dialogo_cancelar">Cancelar</string>
 </resources>

@@ -15,6 +15,14 @@ interface PrendaDao {
     @Query("SELECT * FROM prendas ORDER BY fechaAlta DESC")
     fun obtenerTodas(): Flow<List<PrendaEntity>>
 
+    // Paso 12 (Maestro-Detalle): busca UNA prenda por su clave primaria.
+    // - ":id" se enlaza con el parámetro "id" de la función.
+    // - Es suspend (y no Flow) porque devuelve un único resultado, una sola vez.
+    // - Devuelve PrendaEntity? (nullable): si no existe ninguna fila con
+    //   ese id devuelve null, y el ViewModel lo traduce al estado Error.
+    @Query("SELECT * FROM prendas WHERE id = :id")
+    suspend fun obtenerPorId(id: Int): PrendaEntity?
+
     @Insert
     suspend fun insertar(prenda: PrendaEntity)
 

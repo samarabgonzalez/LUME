@@ -22,6 +22,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -34,7 +35,10 @@ import androidx.navigation.navArgument
 import com.samara.lume.navigation.Ruta
 import com.samara.lume.ui.theme.LUMETheme
 import com.samara.lume.view.MiRopaScreen
+import com.samara.lume.view.PantallaDetalleScreen
 import com.samara.lume.view.NuevaPrendaScreen
+import com.samara.lume.viewmodel.DetallePrendaViewModel
+import com.samara.lume.viewmodel.DetallePrendaViewModelFactory
 import com.samara.lume.viewmodel.PrendaViewModel
 import com.samara.lume.viewmodel.PrendaViewModelFactory
 
@@ -195,7 +199,23 @@ fun LumeApp(viewModel: PrendaViewModel) {
             ) { backStackEntry ->
                 // Leo el argumento del Bundle de la entrada de la pila.
                 val id = backStackEntry.arguments?.getInt("prendaId") ?: 0
-                Text(stringResource(R.string.nav_detalle) + " $id")
+
+                // Este ViewModel necesita el repositorio, así que lo creo con su
+                // factoría. Queda atado a esta entrada de la pila: al volver a la
+                // lista se destruye y al abrir otra prenda se crea uno nuevo.
+                val app = LocalContext.current.applicationContext as LumeApplication
+                val detalleViewModel: DetallePrendaViewModel = viewModel(
+                    factory = DetallePrendaViewModelFactory(app.repository)
+                )
+
+                PantallaDetalleScreen(
+                    prendaId = id,
+                    viewModel = detalleViewModel,
+                    onEliminar = { prenda ->
+                        viewModel.eliminarPrenda(prenda) // el ViewModel de la lista
+                        navController.popBackStack()     // y vuelvo a la lista
+                    }
+                )
             }
         }
     }

@@ -74,4 +74,13 @@ class PrendaViewModel(
             )
         }
     }
+
+    // Lo llama el detalle al confirmar "Eliminar".
+    // Va en este ViewModel y no en el del detalle: el del detalle se destruye
+    // al volver atrás y podría cancelar el borrado a medias.
+    fun eliminarPrenda(prenda: PrendaEntity) {
+        viewModelScope.launch {
+            repository.eliminar(prenda)
+        }
+    }
 }
