@@ -1,3 +1,14 @@
 <resources>
     <string name="app_name">LUME</string>
+
+    <!-- Paso 9 · Navegación: barra inferior y títulos de la barra superior -->
+    <string name="nav_ropa">Mi ropa</string>
+    <string name="nav_hoy">Hoy</string>
+    <string name="nav_nueva">Nueva</string>
+    <string name="nav_detalle">Detalle</string>
+    <string name="titulo_ropa">Mi ropa</string>
+    <string name="titulo_hoy">Hoy</string>
+    <string name="titulo_nueva">Nueva prenda</string>
+    <string name="titulo_detalle">Detalle</string>
+    <string name="accion_volver">Volver</string>
 </resources>

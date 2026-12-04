@@ -54,6 +54,11 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
 
+    // Navegación entre pantallas (NavHost, composable, rememberNavController)
+    implementation("androidx.navigation:navigation-compose:2.10.2")
+    // Iconos extra de Material (percha, sol, corazón, nube sin conexión...)
+    implementation("androidx.compose.material:material-icons-extended")
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

@@ -4,13 +4,30 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.samara.lume.navigation.Ruta
 import com.samara.lume.ui.theme.LUMETheme
 import com.samara.lume.viewmodel.PrendaViewModel
 import com.samara.lume.viewmodel.PrendaViewModelFactory
@@ -21,29 +38,126 @@ import com.samara.lume.viewmodel.PrendaViewModelFactory
   MainActivity es la única Activity. Su trabajo es:
   1) Recoger el repositorio de LumeApplication.
   2) Crear la factoría y pedir el ViewModel.
-  3) Dibujar la interfaz dentro del tema.
+  3) Dibujar la interfaz (LumeApp) dentro del tema.
 */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Recupero la Application (registrada en el Manifest) y su repositorio.
         val app = application as LumeApplication
         val factory = PrendaViewModelFactory(app.repository)
 
         enableEdgeToEdge()
         setContent {
             LUMETheme {
-                // viewModel() devuelve el ViewModel gestionado por Android.
-                // Solo la primera vez lo crea, usando nuestra factoría.
                 val prendaViewModel: PrendaViewModel = viewModel(factory = factory)
+                LumeApp(viewModel = prendaViewModel)
+            }
+        }
+    }
+}
 
-                // PRUEBA TEMPORAL (se sustituye en el paso 9)
-                val prendas by prendaViewModel.listaPrendas.collectAsStateWithLifecycle()
-                Text(
-                    text = "Prendas en Room: ${prendas.size}",
-                    modifier = Modifier.padding(48.dp)
+/*
+  ESTRUCTURA PRINCIPAL DE LA INTERFAZ
+
+  Monta el Scaffold (barra superior + barra inferior + contenido) y el NavHost,
+  que decide qué pantalla se ve según la ruta activa.
+
+  Las pantallas no conocen el ViewModel ni el navController: aquí les pasamos
+  los datos que necesitan y funciones lambda para avisar de las acciones
+  (state hoisting).
+*/
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LumeApp(viewModel: PrendaViewModel) {
+    // El navController es el que nos permite cambiar de pantalla.
+    val navController = rememberNavController()
+
+    // Qué destino está activo en la pila de navegación (para el título y las pestañas).
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val rutaActual = navBackStackEntry?.destination?.route
+
+    // Título de la barra superior según la pantalla.
+    val titulo = when (rutaActual) {
+        Ruta.HoyScreen.path -> stringResource(R.string.titulo_hoy)
+        Ruta.NuevaPrendaScreen.path -> stringResource(R.string.titulo_nueva)
+        Ruta.DetalleScreen.path -> stringResource(R.string.titulo_detalle)
+        else -> stringResource(R.string.titulo_ropa)
+    }
+
+    // Nueva y Detalle son pantallas "hijas" de Mi ropa: llevan flecha atrás
+    // y la pestaña Mi ropa sigue marcada.
+    val esPantallaHija = rutaActual == Ruta.NuevaPrendaScreen.path ||
+        rutaActual == Ruta.DetalleScreen.path
+    val enHoy = rutaActual == Ruta.HoyScreen.path
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text(titulo) },
+                navigationIcon = {
+                    if (esPantallaHija) {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.accion_volver)
+                            )
+                        }
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                // El orden de esta lista es el orden de los iconos en la barra.
+                listOf(Ruta.MiRopaScreen, Ruta.HoyScreen).forEach { ruta ->
+                    val seleccionada = if (ruta == Ruta.HoyScreen) enHoy else !enHoy
+                    NavigationBarItem(
+                        selected = seleccionada,
+                        onClick = {
+                            // Solo navego si la pestaña no es la que ya está marcada.
+                            if (!seleccionada) {
+                                navController.navigate(ruta.path) {
+                                    popUpTo(navController.graph.startDestinationId) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                        },
+                        icon = { Icon(ruta.icon, contentDescription = stringResource(ruta.labelRes)) },
+                        label = { Text(stringResource(ruta.labelRes)) }
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = Ruta.MiRopaScreen.path,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            // RELLENOS: cada Text se sustituye por su pantalla en los pasos 10 a 13.
+            composable(Ruta.MiRopaScreen.path) {
+                Text(stringResource(R.string.nav_ropa))
+            }
+            composable(Ruta.NuevaPrendaScreen.path) {
+                Text(stringResource(R.string.nav_nueva))
+            }
+            composable(Ruta.HoyScreen.path) {
+                Text(stringResource(R.string.nav_hoy))
+            }
+            composable(
+                route = Ruta.DetalleScreen.path,
+                arguments = listOf(
+                    navArgument("prendaId") { type = NavType.IntType }
                 )
+            ) { backStackEntry ->
+                // Leo el argumento del Bundle de la entrada de la pila.
+                val id = backStackEntry.arguments?.getInt("prendaId") ?: 0
+                Text(stringResource(R.string.nav_detalle) + " $id")
             }
         }
     }
