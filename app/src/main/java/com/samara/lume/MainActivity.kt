@@ -34,6 +34,7 @@ import androidx.navigation.navArgument
 import com.samara.lume.navigation.Ruta
 import com.samara.lume.ui.theme.LUMETheme
 import com.samara.lume.view.MiRopaScreen
+import com.samara.lume.view.NuevaPrendaScreen
 import com.samara.lume.viewmodel.PrendaViewModel
 import com.samara.lume.viewmodel.PrendaViewModelFactory
 
@@ -174,7 +175,14 @@ fun LumeApp(viewModel: PrendaViewModel) {
                 )
             }
             composable(Ruta.NuevaPrendaScreen.path) {
-                Text(stringResource(R.string.nav_nueva))
+                NuevaPrendaScreen(
+                    onGuardar = { nombre, categoria, color, talla, marca, temporada, fotoUri, favorita ->
+                        // El ViewModel hace el INSERT y Room emite la lista nueva.
+                        viewModel.agregarPrenda(nombre, categoria, color, talla, marca, temporada, fotoUri, favorita)
+                        // Vuelvo a la lista, donde la tarjeta nueva ya aparece.
+                        navController.popBackStack()
+                    }
+                )
             }
             composable(Ruta.HoyScreen.path) {
                 Text(stringResource(R.string.nav_hoy))

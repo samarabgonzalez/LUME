@@ -24,4 +24,18 @@
     <string name="tarjeta_detalle">%1$s · %2$s · %3$s</string>
     <string name="marcar_favorita">Marcar como favorita</string>
     <string name="quitar_favorita">Quitar de favoritas</string>
+
+    <!-- Paso 11 · Formulario de nueva prenda -->
+    <string name="form_anadir_foto">Añadir foto</string>
+    <string name="form_cambiar_foto">Cambiar foto</string>
+    <string name="form_foto_elegida">Foto de la prenda</string>
+    <string name="form_label_nombre">Nombre</string>
+    <string name="form_categoria">Categoría</string>
+    <string name="form_label_color">Color</string>
+    <string name="form_label_talla">Talla</string>
+    <string name="form_label_marca">Marca (opcional)</string>
+    <string name="form_temporada">Temporada</string>
+    <string name="form_check_favorita">Marcar como favorita</string>
+    <string name="form_btn_guardar">Guardar</string>
+    <string name="form_msg_guardada">%1$s guardada en tu armario</string>
 </resources>

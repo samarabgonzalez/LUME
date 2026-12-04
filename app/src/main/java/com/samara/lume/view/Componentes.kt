@@ -15,7 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 
 /*
   COMPONENTES REUTILIZABLES (view)
@@ -36,13 +38,24 @@ fun FotoPrenda(fotoUri: String?, modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.surfaceContainerHigh), // ...y luego se pinta
         contentAlignment = Alignment.Center
     ) {
-        // Sin foto: la percha, ocupando la mitad del recuadro.
-        Icon(
-            imageVector = Icons.Filled.Checkroom,
-            contentDescription = null, // decorativo
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.fillMaxSize(0.5f)
-        )
+        if (fotoUri != null) {
+            // Con foto: Coil la carga desde su dirección y la recorta para
+            // llenar el recuadro sin deformarla.
+            AsyncImage(
+                model = fotoUri,
+                contentDescription = null, // el nombre de la prenda ya va al lado
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            // Sin foto: la percha, ocupando la mitad del recuadro.
+            Icon(
+                imageVector = Icons.Filled.Checkroom,
+                contentDescription = null, // decorativo
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxSize(0.5f)
+            )
+        }
     }
 }
 

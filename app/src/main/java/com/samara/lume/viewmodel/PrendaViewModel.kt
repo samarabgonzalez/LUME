@@ -45,4 +45,33 @@ class PrendaViewModel(
             repository.actualizar(prenda.copy(favorita = !prenda.favorita))
         }
     }
+
+    // Lo llama el formulario al pulsar "Guardar".
+    // El id no se indica: vale 0 por defecto y Room lo genera al insertar.
+    fun agregarPrenda(
+        nombre: String,
+        categoria: String,
+        color: String,
+        talla: String,
+        marca: String,
+        temporada: String,
+        fotoUri: String?,
+        favorita: Boolean
+    ) {
+        viewModelScope.launch {
+            repository.insertar(
+                PrendaEntity(
+                    nombre = nombre,
+                    categoria = categoria,
+                    color = color,
+                    talla = talla,
+                    marca = marca,
+                    temporada = temporada,
+                    fotoUri = fotoUri,
+                    favorita = favorita,
+                    fechaAlta = System.currentTimeMillis()
+                )
+            )
+        }
+    }
 }
