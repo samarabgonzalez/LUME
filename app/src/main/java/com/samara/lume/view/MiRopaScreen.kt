@@ -1,5 +1,6 @@
 package com.samara.lume.view
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,12 +65,78 @@ import com.samara.lume.util.OpcionesPrenda
   - onPrendaClick: se ha pulsado la tarjeta con este id.
   Quien decide qué hacer es LumeApp (ViewModel y navController).
 */
+/*
+  PANTALLA MI ROPA (paso 15)
+
+  Ahora decide cómo se reparte la pantalla:
+  - En vertical: solo la lista. Pulsar una tarjeta abre el Detalle.
+  - En apaisado: lista a la izquierda y ficha a la derecha. Pulsar una
+    tarjeta solo la SELECCIONA; no se navega a ningún sitio.
+*/
 @Composable
 fun MiRopaScreen(
     prendas: List<PrendaEntity>,
     onFavoritaClick: (PrendaEntity) -> Unit,
     onPrendaClick: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    apaisado: Boolean = false
+) {
+    // Id de la tarjeta elegida en apaisado. Int? porque al principio no hay ninguna.
+    // Estado de la interfaz, no un dato de Room: vive aquí y no en el ViewModel.
+    var seleccionadaId by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    if (!apaisado) {
+        ListaPrendas(
+            prendas = prendas,
+            onFavoritaClick = onFavoritaClick,
+            onPrendaClick = onPrendaClick,
+            modifier = modifier
+        )
+    } else {
+        // Busco la elegida en la lista que ya tengo: no hace falta ir a Room.
+        val seleccionada = prendas.find { prenda -> prenda.id == seleccionadaId }
+
+        Row(modifier = modifier.fillMaxSize()) {
+            ListaPrendas(
+                prendas = prendas,
+                onFavoritaClick = onFavoritaClick,
+                onPrendaClick = { prendaId -> seleccionadaId = prendaId }, // selecciona, no navega
+                modifier = Modifier.weight(1f),
+                seleccionadaId = seleccionadaId
+            )
+            VerticalDivider() // la línea entre los dos paneles
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                contentAlignment = Alignment.Center
+            ) {
+                if (seleccionada == null) {
+                    Text(
+                        text = stringResource(R.string.apaisado_elige),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    // La misma ficha del Detalle (paso 12), sin botón Eliminar.
+                    FichaPrenda(
+                        prenda = seleccionada,
+                        onFavoritaClick = { onFavoritaClick(seleccionada) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+// Antes se llamaba MiRopaScreen. Ahora es solo la lista y la usan
+// los dos modos: vertical y apaisado.
+@Composable
+fun ListaPrendas(
+    prendas: List<PrendaEntity>,
+    onFavoritaClick: (PrendaEntity) -> Unit,
+    onPrendaClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    seleccionadaId: Int? = null // en apaisado, la tarjeta elegida
 ) {
     // Categoría elegida en los chips. null significa "Todas".
     // Es estado de la PANTALLA (no un dato de Room): vive aquí, no en el ViewModel.
@@ -112,6 +181,7 @@ fun MiRopaScreen(
             items(items = visibles, key = { prenda -> prenda.id }) { prenda ->
                 TarjetaPrenda(
                     prenda = prenda,
+                    seleccionada = prenda.id == seleccionadaId,
                     onClick = { onPrendaClick(prenda.id) },
                     onFavoritaClick = { onFavoritaClick(prenda) }
                 )
@@ -227,13 +297,20 @@ fun FiltroCategorias(
 @Composable
 fun TarjetaPrenda(
     prenda: PrendaEntity,
+    seleccionada: Boolean = false,
     onClick: () -> Unit,
     onFavoritaClick: () -> Unit
 ) {
     // OutlinedCard con onClick: toda la tarjeta es pulsable (con borde, como el mockup).
     OutlinedCard(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        // Seleccionada: borde de 2 dp terracota. Si no, el borde normal.
+        border = if (seleccionada) {
+            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            CardDefaults.outlinedCardBorder()
+        }
     ) {
         // Fila: foto | textos | corazón.
         Row(
@@ -286,6 +363,25 @@ fun MiRopaScreenPreview() {
             ),
             onFavoritaClick = {},
             onPrendaClick = {}
+        )
+    }
+}
+
+// Vista previa del modo apaisado: 760 x 360 dp, como el mockup 06.
+@Preview(showBackground = true, widthDp = 760, heightDp = 360)
+@Composable
+fun MiRopaApaisadoPreview() {
+    LUMETheme {
+        MiRopaScreen(
+            prendas = listOf(
+                PrendaEntity(
+                    id = 1, nombre = "Cazadora vaquera", categoria = "Abrigo", color = "Azul",
+                    talla = "M", temporada = "Todo el año", favorita = true, fechaAlta = 1794960000000
+                )
+            ),
+            onFavoritaClick = {},
+            onPrendaClick = {},
+            apaisado = true
         )
     }
 }

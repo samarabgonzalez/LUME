@@ -76,4 +76,7 @@
     <string name="sin_red_titulo">Sin conexión</string>
     <string name="sin_red_texto">No se ha podido consultar el tiempo. Comprueba tu conexión a internet e inténtalo de nuevo.</string>
     <string name="accion_reintentar">Reintentar</string>
+
+    <!-- Paso 15 · Apaisado -->
+    <string name="apaisado_elige">Elige una prenda para ver su ficha</string>
 </resources>
