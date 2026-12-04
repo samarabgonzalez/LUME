@@ -71,4 +71,9 @@
     <string name="tiempo_nieve">Nieve</string>
     <string name="tiempo_tormenta">Tormenta</string>
     <string name="tiempo_variable">Variable</string>
+
+    <!-- Paso 14 · Sin conexión -->
+    <string name="sin_red_titulo">Sin conexión</string>
+    <string name="sin_red_texto">No se ha podido consultar el tiempo. Comprueba tu conexión a internet e inténtalo de nuevo.</string>
+    <string name="accion_reintentar">Reintentar</string>
 </resources>

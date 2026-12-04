@@ -68,6 +68,7 @@ fun HoyScreen(
     ciudad: Ciudad,
     prendas: List<PrendaEntity>,
     onCiudadClick: (Ciudad) -> Unit,
+    onReintentar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -91,12 +92,7 @@ fun HoyScreen(
             }
 
             is HoyUiState.Error -> {
-                // PROVISIONAL: en el paso 14 se cambia por la pantalla SinConexion.
-                Text(
-                    text = uiState.mensaje,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(vertical = 16.dp)
-                )
+                SinConexion(onReintentar = onReintentar)
             }
         }
     }
@@ -274,7 +270,8 @@ fun HoyScreenPreview() {
                     talla = "L", temporada = "Invierno", fechaAlta = 1794960000000
                 )
             ),
-            onCiudadClick = {}
+            onCiudadClick = {},
+            onReintentar = {}
         )
     }
 }

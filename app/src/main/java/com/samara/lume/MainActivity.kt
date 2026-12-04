@@ -18,10 +18,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -41,6 +46,7 @@ import com.samara.lume.view.PantallaDetalleScreen
 import com.samara.lume.view.NuevaPrendaScreen
 import com.samara.lume.viewmodel.DetallePrendaViewModel
 import com.samara.lume.viewmodel.DetallePrendaViewModelFactory
+import com.samara.lume.viewmodel.HoyUiState
 import com.samara.lume.viewmodel.HoyViewModel
 import com.samara.lume.viewmodel.HoyViewModelFactory
 import com.samara.lume.viewmodel.PrendaViewModel
@@ -115,6 +121,27 @@ fun LumeApp(viewModel: PrendaViewModel, hoyViewModel: HoyViewModel) {
     val estadoHoy by hoyViewModel.uiState.collectAsStateWithLifecycle()
     val ciudad by hoyViewModel.ciudad.collectAsStateWithLifecycle()
 
+    // SNACKBAR (paso 14)
+    // snackbarHostState es el "mando" de los avisos: con él se muestran.
+    val snackbarHostState = remember { SnackbarHostState() }
+    // stringResource es @Composable: se lee aquí fuera, no dentro del LaunchedEffect.
+    val textoReintentar = stringResource(R.string.accion_reintentar)
+
+    // Se relanza cada vez que cambia el estado de Hoy o la pestaña.
+    // Al salir de Hoy se cancela y el aviso se cierra solo.
+    LaunchedEffect(estadoHoy, enHoy) {
+        val estado = estadoHoy // copia local para poder leer estado.mensaje (smart cast)
+        if (enHoy && estado is HoyUiState.Error) {
+            val resultado = snackbarHostState.showSnackbar(
+                message = estado.mensaje,
+                actionLabel = textoReintentar
+            )
+            if (resultado == SnackbarResult.ActionPerformed) {
+                hoyViewModel.cargarTiempo() // han pulsado REINTENTAR en el aviso
+            }
+        }
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
@@ -178,7 +205,8 @@ fun LumeApp(viewModel: PrendaViewModel, hoyViewModel: HoyViewModel) {
                     Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.accion_nueva))
                 }
             }
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         NavHost(
             navController = navController,
@@ -214,7 +242,8 @@ fun LumeApp(viewModel: PrendaViewModel, hoyViewModel: HoyViewModel) {
                     uiState = estadoHoy,
                     ciudad = ciudad,
                     prendas = prendas, // la misma lista de Room que Mi ropa
-                    onCiudadClick = { nueva -> hoyViewModel.elegirCiudad(nueva) }
+                    onCiudadClick = { nueva -> hoyViewModel.elegirCiudad(nueva) },
+                    onReintentar = { hoyViewModel.cargarTiempo() }
                 )
             }
             composable(
