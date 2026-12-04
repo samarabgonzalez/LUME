@@ -7,6 +7,7 @@ import com.samara.lume.data.repository.PrendaRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /*
   CAPA VIEWMODEL
@@ -36,6 +37,12 @@ class PrendaViewModel(
             initialValue = emptyList()
         )
 
-    // Las acciones (favorita, guardar...) se añaden en el paso de la pantalla
-    // que las necesita.
+    // Lo llama la lista al pulsar el corazón.
+    // copy() crea una copia cambiando solo favorita (las data class son
+    // inmutables: no modificamos el objeto original).
+    fun cambiarFavorita(prenda: PrendaEntity) {
+        viewModelScope.launch {
+            repository.actualizar(prenda.copy(favorita = !prenda.favorita))
+        }
+    }
 }

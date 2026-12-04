@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
@@ -20,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -29,6 +33,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.samara.lume.navigation.Ruta
 import com.samara.lume.ui.theme.LUMETheme
+import com.samara.lume.view.MiRopaScreen
 import com.samara.lume.viewmodel.PrendaViewModel
 import com.samara.lume.viewmodel.PrendaViewModelFactory
 
@@ -91,6 +96,10 @@ fun LumeApp(viewModel: PrendaViewModel) {
         rutaActual == Ruta.DetalleScreen.path
     val enHoy = rutaActual == Ruta.HoyScreen.path
 
+    // La lista viene de Room a través del ViewModel. Cada vez que Room emite
+    // una lista nueva, la pantalla se recompone sola.
+    val prendas by viewModel.listaPrendas.collectAsStateWithLifecycle()
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
@@ -132,6 +141,17 @@ fun LumeApp(viewModel: PrendaViewModel) {
                     )
                 }
             }
+        },
+        floatingActionButton = {
+            // El botón + solo aparece en Mi ropa.
+            if (rutaActual == Ruta.MiRopaScreen.path) {
+                FloatingActionButton(
+                    onClick = { navController.navigate(Ruta.NuevaPrendaScreen.path) },
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.accion_nueva))
+                }
+            }
         }
     ) { innerPadding ->
         NavHost(
@@ -141,7 +161,17 @@ fun LumeApp(viewModel: PrendaViewModel) {
         ) {
             // RELLENOS: cada Text se sustituye por su pantalla en los pasos 10 a 13.
             composable(Ruta.MiRopaScreen.path) {
-                Text(stringResource(R.string.nav_ropa))
+                MiRopaScreen(
+                    prendas = prendas,
+                    onFavoritaClick = { prenda ->
+                        // El ViewModel hace el UPDATE y Room emite la lista nueva.
+                        viewModel.cambiarFavorita(prenda)
+                    },
+                    onPrendaClick = { prendaId ->
+                        // crearRuta(4) construye "detalle/4".
+                        navController.navigate(Ruta.DetalleScreen.crearRuta(prendaId))
+                    }
+                )
             }
             composable(Ruta.NuevaPrendaScreen.path) {
                 Text(stringResource(R.string.nav_nueva))

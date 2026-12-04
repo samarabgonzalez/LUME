@@ -11,4 +11,17 @@
     <string name="titulo_nueva">Nueva prenda</string>
     <string name="titulo_detalle">Detalle</string>
     <string name="accion_volver">Volver</string>
+
+    <!-- Paso 10 · Mi ropa -->
+    <string name="accion_nueva">Nueva prenda</string>
+    <string name="resumen_titulo">Tu armario</string>
+    <string name="resumen_num">%1$d prendas</string>
+    <string name="resumen_favoritas">%1$d favoritas</string>
+    <string name="filtro_todas">Todas</string>
+    <string name="filtro_vacio">No tienes prendas de esta categoría.</string>
+    <string name="vacio_titulo">Tu armario está vacío</string>
+    <string name="vacio_texto">Pulsa + para añadir tu primera prenda.</string>
+    <string name="tarjeta_detalle">%1$s · %2$s · %3$s</string>
+    <string name="marcar_favorita">Marcar como favorita</string>
+    <string name="quitar_favorita">Quitar de favoritas</string>
 </resources>
