@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Paso 13: sin este permiso, cualquier petición a internet falla -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".LumeApplication"
         android:allowBackup="true"

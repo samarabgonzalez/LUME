@@ -2,7 +2,9 @@ package com.samara.lume
 
 import android.app.Application
 import com.samara.lume.data.local.AppDatabase
+import com.samara.lume.data.remote.RetrofitClient
 import com.samara.lume.data.repository.PrendaRepository
+import com.samara.lume.data.repository.TiempoRepository
 
 /*
   CLASE APPLICATION
@@ -23,4 +25,8 @@ import com.samara.lume.data.repository.PrendaRepository
 class LumeApplication : Application() {
     val database by lazy { AppDatabase.getDatabase(this) }
     val repository by lazy { PrendaRepository(database.prendaDao()) }
+
+    // Paso 13: el repositorio del tiempo. Su fuente no es Room sino
+    // internet, pero se crea igual: una sola vez y solo cuando se usa.
+    val tiempoRepository by lazy { TiempoRepository(RetrofitClient.api) }
 }

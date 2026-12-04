@@ -51,4 +51,24 @@
     <string name="dialogo_titulo">¿Eliminar prenda?</string>
     <string name="dialogo_texto">Se borrará de tu armario. Esta acción no se puede deshacer.</string>
     <string name="dialogo_cancelar">Cancelar</string>
+
+    <!-- Paso 13 · Hoy -->
+    <string name="accion_actualizar">Actualizar el tiempo</string>
+    <string name="hoy_temperatura">%1$d °C</string>
+    <string name="hoy_fuente">%1$s · Open-Meteo</string>
+    <string name="hoy_sugerencias">Para hoy te sugerimos</string>
+    <string name="hoy_sub_invierno">Ropa de invierno y de todo el año</string>
+    <string name="hoy_sub_verano">Ropa de verano y de todo el año</string>
+    <string name="hoy_sub_entretiempo">Ropa de todo el año</string>
+    <string name="hoy_sin_sugerencias">No tienes ropa para este tiempo. ¡Añade alguna prenda!</string>
+    <string name="outfits_titulo">Outfits · próximamente</string>
+    <string name="outfits_texto">Pronto podrás combinar tus prendas y guardar tus looks.</string>
+    <string name="tiempo_despejado">Despejado</string>
+    <string name="tiempo_poco_nuboso">Poco nuboso</string>
+    <string name="tiempo_nublado">Nublado</string>
+    <string name="tiempo_niebla">Niebla</string>
+    <string name="tiempo_lluvia">Lluvia</string>
+    <string name="tiempo_nieve">Nieve</string>
+    <string name="tiempo_tormenta">Tormenta</string>
+    <string name="tiempo_variable">Variable</string>
 </resources>

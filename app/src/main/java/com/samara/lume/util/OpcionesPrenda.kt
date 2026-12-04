@@ -25,4 +25,13 @@ object OpcionesPrenda {
     const val TODO_ANIO = "Todo el año"
 
     val temporadas = listOf(VERANO, INVIERNO, TODO_ANIO)
+
+    // Paso 13 · Qué temporada toca según la temperatura.
+    // Devuelve null en entretiempo (entre 15 y 22 grados): solo vale la
+    // ropa de "Todo el año".
+    fun temporadaPara(temperatura: Double): String? = when {
+        temperatura < 15 -> INVIERNO
+        temperatura > 22 -> VERANO
+        else -> null
+    }
 }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
@@ -34,11 +35,14 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.samara.lume.navigation.Ruta
 import com.samara.lume.ui.theme.LUMETheme
+import com.samara.lume.view.HoyScreen
 import com.samara.lume.view.MiRopaScreen
 import com.samara.lume.view.PantallaDetalleScreen
 import com.samara.lume.view.NuevaPrendaScreen
 import com.samara.lume.viewmodel.DetallePrendaViewModel
 import com.samara.lume.viewmodel.DetallePrendaViewModelFactory
+import com.samara.lume.viewmodel.HoyViewModel
+import com.samara.lume.viewmodel.HoyViewModelFactory
 import com.samara.lume.viewmodel.PrendaViewModel
 import com.samara.lume.viewmodel.PrendaViewModelFactory
 
@@ -56,12 +60,14 @@ class MainActivity : ComponentActivity() {
 
         val app = application as LumeApplication
         val factory = PrendaViewModelFactory(app.repository)
+        val hoyFactory = HoyViewModelFactory(app.tiempoRepository)
 
         enableEdgeToEdge()
         setContent {
             LUMETheme {
                 val prendaViewModel: PrendaViewModel = viewModel(factory = factory)
-                LumeApp(viewModel = prendaViewModel)
+                val hoyViewModel: HoyViewModel = viewModel(factory = hoyFactory)
+                LumeApp(viewModel = prendaViewModel, hoyViewModel = hoyViewModel)
             }
         }
     }
@@ -79,7 +85,7 @@ class MainActivity : ComponentActivity() {
 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LumeApp(viewModel: PrendaViewModel) {
+fun LumeApp(viewModel: PrendaViewModel, hoyViewModel: HoyViewModel) {
     // El navController es el que nos permite cambiar de pantalla.
     val navController = rememberNavController()
 
@@ -104,6 +110,10 @@ fun LumeApp(viewModel: PrendaViewModel) {
     // La lista viene de Room a través del ViewModel. Cada vez que Room emite
     // una lista nueva, la pantalla se recompone sola.
     val prendas by viewModel.listaPrendas.collectAsStateWithLifecycle()
+    // El estado de Hoy se lee aquí arriba porque lo usan la pantalla
+    // y, en el paso 14, también el Snackbar.
+    val estadoHoy by hoyViewModel.uiState.collectAsStateWithLifecycle()
+    val ciudad by hoyViewModel.ciudad.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -116,6 +126,17 @@ fun LumeApp(viewModel: PrendaViewModel) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(R.string.accion_volver)
+                            )
+                        }
+                    }
+                },
+                // El hueco derecho de la barra: el botón ⟳ solo en Hoy.
+                actions = {
+                    if (enHoy) {
+                        IconButton(onClick = { hoyViewModel.cargarTiempo() }) {
+                            Icon(
+                                Icons.Filled.Refresh,
+                                contentDescription = stringResource(R.string.accion_actualizar)
                             )
                         }
                     }
@@ -189,7 +210,12 @@ fun LumeApp(viewModel: PrendaViewModel) {
                 )
             }
             composable(Ruta.HoyScreen.path) {
-                Text(stringResource(R.string.nav_hoy))
+                HoyScreen(
+                    uiState = estadoHoy,
+                    ciudad = ciudad,
+                    prendas = prendas, // la misma lista de Room que Mi ropa
+                    onCiudadClick = { nueva -> hoyViewModel.elegirCiudad(nueva) }
+                )
             }
             composable(
                 route = Ruta.DetalleScreen.path,

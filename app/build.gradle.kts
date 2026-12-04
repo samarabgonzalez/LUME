@@ -62,6 +62,12 @@ dependencies {
     // Coil: dibuja imágenes a partir de una dirección (la foto de la prenda)
     implementation("io.coil-kt.coil3:coil-compose:3.3.0")
 
+    // Retrofit: peticiones HTTP a la API de Open-Meteo.
+    // converter-gson: convierte el JSON de la respuesta en objetos Kotlin.
+    val retrofitVersion = "2.11.0"
+    implementation("com.squareup.retrofit2:retrofit:$retrofitVersion")
+    implementation("com.squareup.retrofit2:converter-gson:$retrofitVersion")
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
