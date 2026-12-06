@@ -1,5 +1,6 @@
 package com.samara.lume.viewmodel
 
+import androidx.annotation.StringRes
 import com.samara.lume.data.local.PrendaEntity
 
 /*
@@ -16,5 +17,5 @@ import com.samara.lume.data.local.PrendaEntity
 sealed interface DetalleUiState {
     object Cargando : DetalleUiState
     data class Exito(val prenda: PrendaEntity) : DetalleUiState
-    data class Error(val mensaje: String) : DetalleUiState
+    data class Error(@StringRes val mensajeRes: Int) : DetalleUiState
 }

@@ -41,6 +41,8 @@ class PrendaViewModel(
     // copy() crea una copia cambiando solo favorita (las data class son
     // inmutables: no modificamos el objeto original).
     fun cambiarFavorita(prenda: PrendaEntity) {
+        // launch: arranca una corrutina (trabajo en segundo plano) porque
+        // actualizar() es "suspend" y no se puede llamar desde el hilo normal.
         viewModelScope.launch {
             repository.actualizar(prenda.copy(favorita = !prenda.favorita))
         }
@@ -69,7 +71,7 @@ class PrendaViewModel(
                     temporada = temporada,
                     fotoUri = fotoUri,
                     favorita = favorita,
-                    fechaAlta = System.currentTimeMillis()
+                    fechaAlta = System.currentTimeMillis() // fecha y hora de ahora, en milisegundos
                 )
             )
         }

@@ -2,6 +2,7 @@ package com.samara.lume.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.samara.lume.R
 import com.samara.lume.data.local.PrendaEntity
 import com.samara.lume.data.repository.PrendaRepository
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +42,7 @@ class DetallePrendaViewModel(
             if (resultado != null) {
                 _uiState.value = DetalleUiState.Exito(resultado)
             } else {
-                _uiState.value = DetalleUiState.Error("Prenda no encontrada.")
+                _uiState.value = DetalleUiState.Error(R.string.error_prenda_no_encontrada)
             }
         }
     }

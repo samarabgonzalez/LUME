@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -43,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -69,10 +72,13 @@ import com.samara.lume.util.OpcionesPrenda
 @Composable
 fun NuevaPrendaScreen(
     modifier: Modifier = Modifier,
+    // Función que me pasa quien me usa; la llamo al pulsar Guardar.
+    // Recibe: nombre, categoría, color, talla, marca, temporada, fotoUri y favorita.
     onGuardar: (String, String, String, String, String, String, String?, Boolean) -> Unit
 ) {
     // ESTADO DE LOS CAMPOS
     // rememberSaveable: como remember, pero además sobrevive al giro de pantalla.
+    // "by" + mutableStateOf: cuando la variable cambia, Compose redibuja la pantalla.
     var fotoUri by rememberSaveable { mutableStateOf<String?>(null) } // sin foto al principio
     var nombre by rememberSaveable { mutableStateOf("") }
     var categoria by rememberSaveable { mutableStateOf("") }   // "" = ninguna elegida
@@ -130,6 +136,7 @@ fun NuevaPrendaScreen(
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 .clickable {
                     // Abre el selector y le pido que enseñe solo imágenes.
+                    // launch: abre la galería de Android.
                     selectorFoto.launch(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                     )
@@ -231,18 +238,34 @@ fun NuevaPrendaScreen(
         )
         Column {
             OpcionesPrenda.temporadas.forEach { opcion ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = temporada == opcion, onClick = { temporada = opcion })
+                // selectable en toda la fila: se marca al pulsar el círculo o el texto.
+                Row(
+                    modifier = Modifier.selectable(
+                        selected = temporada == opcion,
+                        onClick = { temporada = opcion },
+                        role = Role.RadioButton
+                    ),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(selected = temporada == opcion, onClick = null)
                     Text(text = opcion)
                 }
             }
         }
 
         // Fila con el checkbox y su texto, centrados en vertical.
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // toggleable en toda la fila: se marca al pulsar la casilla o el texto.
+        Row(
+            modifier = Modifier.toggleable(
+                value = favorita,
+                onValueChange = { favorita = it },
+                role = Role.Checkbox
+            ),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Checkbox(
                 checked = favorita,
-                onCheckedChange = { favorita = it }
+                onCheckedChange = null
             )
             Text(text = stringResource(R.string.form_check_favorita))
         }

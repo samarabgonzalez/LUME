@@ -16,6 +16,7 @@ object RetrofitClient {
     // Dirección común a todas las peticiones. Tiene que acabar en "/".
     private const val BASE_URL = "https://api.open-meteo.com/"
 
+    // "by lazy": se crea la primera vez que se usa y se reutiliza después.
     val api: OpenMeteoApi by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)

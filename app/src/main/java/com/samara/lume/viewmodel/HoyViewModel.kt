@@ -2,6 +2,7 @@ package com.samara.lume.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.samara.lume.R
 import com.samara.lume.data.remote.CIUDADES
 import com.samara.lume.data.remote.Ciudad
 import com.samara.lume.data.repository.TiempoRepository
@@ -32,6 +33,8 @@ class HoyViewModel(
 
     // La ciudad elegida vive aquí (y no en la pantalla) porque el botón ⟳
     // de la barra superior también necesita saberla.
+    // Patrón _privado / público: dentro del ViewModel puedo cambiar el valor,
+    // pero la pantalla solo puede leerlo.
     private val _ciudad = MutableStateFlow(CIUDADES.first())
     val ciudad: StateFlow<Ciudad> = _ciudad.asStateFlow()
 
@@ -58,12 +61,13 @@ class HoyViewModel(
                     repository.obtenerTiempo(_ciudad.value)
                 }
                 _uiState.value = HoyUiState.Exito(tiempo)
+            // Si la petición falla, en vez de cerrarse la app pasamos al estado Error.
             } catch (e: IOException) {
                 // No hay red: modo avión, sin Wi-Fi, el servidor no contesta...
-                _uiState.value = HoyUiState.Error("Error de red al consultar el tiempo")
+                _uiState.value = HoyUiState.Error(R.string.error_red)
             } catch (e: HttpException) {
                 // Hay red, pero el servidor responde con error (400, 429, 500...).
-                _uiState.value = HoyUiState.Error("Error del servidor (${e.code()})")
+                _uiState.value = HoyUiState.Error(R.string.error_servidor, e.code())
             }
         }
     }

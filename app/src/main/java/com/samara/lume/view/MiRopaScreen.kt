@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -255,12 +256,12 @@ fun ResumenArmario(prendas: List<PrendaEntity>) {
             Column {
                 Text(text = stringResource(R.string.resumen_titulo), style = MaterialTheme.typography.labelMedium)
                 Text(
-                    text = stringResource(R.string.resumen_num, prendas.size),
+                    text = pluralStringResource(R.plurals.resumen_num, prendas.size, prendas.size),
                     style = MaterialTheme.typography.headlineMedium, // el número grande
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    text = stringResource(R.string.resumen_favoritas, favoritas),
+                    text = pluralStringResource(R.plurals.resumen_favoritas, favoritas, favoritas),
                     style = MaterialTheme.typography.bodySmall
                 )
             }

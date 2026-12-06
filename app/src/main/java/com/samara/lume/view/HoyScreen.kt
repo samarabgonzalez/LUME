@@ -120,6 +120,8 @@ fun FilaCiudades(seleccionada: Ciudad, onCiudadClick: (Ciudad) -> Unit) {
 fun ContenidoHoy(tiempo: TiempoActual, ciudad: Ciudad, prendas: List<PrendaEntity>) {
     // Qué temporada toca y qué prendas tuyas encajan.
     val temporada = OpcionesPrenda.temporadaPara(tiempo.temperatura)
+    // filter: me quedo solo con las prendas que sirven para el tiempo de hoy
+    // (las de "Todo el año" valen siempre).
     val sugeridas = prendas.filter { prenda ->
         prenda.temporada == OpcionesPrenda.TODO_ANIO || prenda.temporada == temporada
     }
@@ -184,6 +186,7 @@ fun TarjetaTiempo(tiempo: TiempoActual, ciudad: Ciudad) {
             )
             Column {
                 Text(
+                    // roundToInt: 12.4 -> 12 (el texto pide un número entero)
                     text = stringResource(R.string.hoy_temperatura, tiempo.temperatura.roundToInt()),
                     style = MaterialTheme.typography.displaySmall
                 )

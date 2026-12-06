@@ -50,11 +50,13 @@ dependencies {
     implementation("androidx.room:room-ktx:${roomVersion}")
     ksp("androidx.room:room-compiler:$roomVersion")
 
-    // ViewModel en Compose (viewModel()) y collectAsStateWithLifecycle()
+    // ViewModel en Compose: viewModel() para pedir el ViewModel y
+    // collectAsStateWithLifecycle() para observar sus datos desde la pantalla
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
 
     // Navegación entre pantallas (NavHost, composable, rememberNavController)
+    // (sin versión en los iconos: la pone el BOM de Compose)
     implementation("androidx.navigation:navigation-compose:2.10.2")
     // Iconos extra de Material (percha, sol, corazón, nube sin conexión...)
     implementation("androidx.compose.material:material-icons-extended")

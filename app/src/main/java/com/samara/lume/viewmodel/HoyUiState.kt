@@ -1,5 +1,6 @@
 package com.samara.lume.viewmodel
 
+import androidx.annotation.StringRes
 import com.samara.lume.data.remote.TiempoActual
 
 /*
@@ -13,5 +14,6 @@ import com.samara.lume.data.remote.TiempoActual
 sealed interface HoyUiState {
     object Cargando : HoyUiState
     data class Exito(val tiempo: TiempoActual) : HoyUiState
-    data class Error(val mensaje: String) : HoyUiState
+    // El texto vive en strings.xml: aquí solo guardo su id (y el código HTTP si lo hay).
+    data class Error(@StringRes val mensajeRes: Int, val codigo: Int? = null) : HoyUiState
 }

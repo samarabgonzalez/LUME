@@ -71,6 +71,8 @@ fun PantallaDetalleScreen(
         viewModel.cargarDetallePrenda(prendaId)
     }
 
+    // collectAsStateWithLifecycle: convierte el estado del ViewModel en estado de
+    // Compose; cada vez que cambia, la pantalla se redibuja.
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     // Estado local: ¿se ve el diálogo de confirmación?
@@ -122,7 +124,7 @@ fun PantallaDetalleScreen(
 
         is DetalleUiState.Error -> {
             Text(
-                text = state.mensaje,
+                text = stringResource(state.mensajeRes),
                 color = MaterialTheme.colorScheme.error,
                 modifier = modifier.padding(16.dp)
             )

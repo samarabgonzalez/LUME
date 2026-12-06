@@ -15,8 +15,15 @@
     <!-- Paso 10 · Mi ropa -->
     <string name="accion_nueva">Nueva prenda</string>
     <string name="resumen_titulo">Tu armario</string>
-    <string name="resumen_num">%1$d prendas</string>
-    <string name="resumen_favoritas">%1$d favoritas</string>
+    <!-- plurals: "1 prenda" / "3 prendas" -->
+    <plurals name="resumen_num">
+        <item quantity="one">%1$d prenda</item>
+        <item quantity="other">%1$d prendas</item>
+    </plurals>
+    <plurals name="resumen_favoritas">
+        <item quantity="one">%1$d favorita</item>
+        <item quantity="other">%1$d favoritas</item>
+    </plurals>
     <string name="filtro_todas">Todas</string>
     <string name="filtro_vacio">No tienes prendas de esta categoría.</string>
     <string name="vacio_titulo">Tu armario está vacío</string>
@@ -79,4 +86,9 @@
 
     <!-- Paso 15 · Apaisado -->
     <string name="apaisado_elige">Elige una prenda para ver su ficha</string>
+
+    <!-- Mensajes de error que muestran los ViewModels -->
+    <string name="error_red">Error de red al consultar el tiempo</string>
+    <string name="error_servidor">Error del servidor (%1$d)</string>
+    <string name="error_prenda_no_encontrada">Prenda no encontrada.</string>
 </resources>

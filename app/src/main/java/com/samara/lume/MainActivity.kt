@@ -70,11 +70,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // "application" es un Application genérico; con "as" lo convierto en el mío
+        // para poder leer sus repositorios (funciona porque está en el Manifest).
         val app = application as LumeApplication
         val factory = PrendaViewModelFactory(app.repository)
         val hoyFactory = HoyViewModelFactory(app.tiempoRepository)
 
+        // Dibuja la app hasta los bordes de la pantalla (detrás de la barra de estado).
         enableEdgeToEdge()
+        // setContent: aquí empieza la interfaz hecha con Compose (sin XML).
         setContent {
             LUMETheme {
                 val prendaViewModel: PrendaViewModel = viewModel(factory = factory)
@@ -100,8 +104,10 @@ class MainActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LumeApp(viewModel: PrendaViewModel, hoyViewModel: HoyViewModel) {
+    // rememberNavController: objeto que recuerda en qué pantalla estoy y me deja cambiar de pantalla.
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
+    // "?." significa: si es null, no sigas (evita que la app se cierre por un null).
     val rutaActual = navBackStackEntry?.destination?.route
 
     // Paso 15: ¿está el móvil girado? Al girar, Android recrea la Activity y
@@ -126,11 +132,14 @@ fun LumeApp(viewModel: PrendaViewModel, hoyViewModel: HoyViewModel) {
     // Snackbar de Hoy (paso 14).
     val snackbarHostState = remember { SnackbarHostState() }
     val textoReintentar = stringResource(R.string.accion_reintentar)
+    // getString necesita el contexto: dentro del LaunchedEffect no puedo usar stringResource.
+    val contexto = LocalContext.current
     LaunchedEffect(estadoHoy, enHoy) {
         val estado = estadoHoy
         if (enHoy && estado is HoyUiState.Error) {
             val resultado = snackbarHostState.showSnackbar(
-                message = estado.mensaje,
+                message = if (estado.codigo != null) contexto.getString(estado.mensajeRes, estado.codigo)
+                    else contexto.getString(estado.mensajeRes),
                 actionLabel = textoReintentar
             )
             if (resultado == SnackbarResult.ActionPerformed) {
@@ -141,6 +150,7 @@ fun LumeApp(viewModel: PrendaViewModel, hoyViewModel: HoyViewModel) {
 
     // PESTAÑAS. Ahora hay dos barras que hacen lo mismo (la de abajo y la
     // lateral), así que la lógica va en dos funciones locales y no se repite.
+    // Las dos pestañas de abajo (o del lateral en apaisado).
     val pestanas = listOf(Ruta.MiRopaScreen, Ruta.HoyScreen)
 
     fun estaSeleccionada(ruta: Ruta): Boolean =
@@ -150,11 +160,13 @@ fun LumeApp(viewModel: PrendaViewModel, hoyViewModel: HoyViewModel) {
         // Solo navego si la pestaña no es la que ya está marcada.
         if (!estaSeleccionada(ruta)) {
             navController.navigate(ruta.path) {
+                // popUpTo: al cambiar de pestaña quito de la pila las pantallas intermedias,
+                // para que el botón atrás no vaya acumulando pantallas.
                 popUpTo(navController.graph.startDestinationId) {
                     saveState = true
                 }
-                launchSingleTop = true
-                restoreState = true
+                launchSingleTop = true // no abre dos copias de la misma pantalla
+                restoreState = true    // al volver a la pestaña, recupera cómo estaba
             }
         }
     }
@@ -207,6 +219,7 @@ fun LumeApp(viewModel: PrendaViewModel, hoyViewModel: HoyViewModel) {
                 BotonNuevaPrenda(onClick = { navController.navigate(Ruta.NuevaPrendaScreen.path) })
             }
         },
+        // Aquí es donde el Scaffold dibuja los avisos (Snackbar).
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         // Una fila: [rail si está apaisado] + [NavHost con el resto del ancho].
@@ -234,6 +247,7 @@ fun LumeApp(viewModel: PrendaViewModel, hoyViewModel: HoyViewModel) {
                 }
             }
 
+            // NavHost: el "hueco" donde se pinta la pantalla que toque según la ruta.
             NavHost(
                 navController = navController,
                 startDestination = Ruta.MiRopaScreen.path,
@@ -274,6 +288,7 @@ fun LumeApp(viewModel: PrendaViewModel, hoyViewModel: HoyViewModel) {
                         navArgument("prendaId") { type = NavType.IntType }
                     )
                 ) { backStackEntry ->
+                    // Saco el número que viajaba en la ruta "detalle/4" (si no hay, uso 0).
                     val id = backStackEntry.arguments?.getInt("prendaId") ?: 0
                     val app = LocalContext.current.applicationContext as LumeApplication
                     val detalleViewModel: DetallePrendaViewModel = viewModel(

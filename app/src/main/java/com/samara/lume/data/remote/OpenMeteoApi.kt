@@ -18,6 +18,8 @@ import retrofit2.http.Query
 */
 interface OpenMeteoApi {
 
+    // @GET: petición HTTP GET a la dirección base + "v1/forecast".
+    // @Query añade cada parámetro a la URL: ?latitude=..&longitude=..
     @GET("v1/forecast")
     suspend fun obtenerTiempo(
         @Query("latitude") latitud: Double,
