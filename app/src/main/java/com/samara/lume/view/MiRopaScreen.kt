@@ -20,12 +20,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -281,6 +283,10 @@ fun FiltroCategorias(
             FilterChip(
                 selected = seleccionada == null,
                 onClick = { onSeleccionar(null) },
+                leadingIcon = if (seleccionada == null) {
+                    // ✓ solo en el chip elegido, como en el mockup.
+                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                } else null,
                 label = { Text(text = stringResource(R.string.filtro_todas)) }
             )
         }
@@ -288,6 +294,10 @@ fun FiltroCategorias(
             FilterChip(
                 selected = seleccionada == categoria,
                 onClick = { onSeleccionar(categoria) },
+                leadingIcon = if (seleccionada == categoria) {
+                    // ✓ solo en el chip elegido, como en el mockup.
+                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                } else null,
                 label = { Text(text = categoria) }
             )
         }

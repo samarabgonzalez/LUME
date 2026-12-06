@@ -71,7 +71,7 @@ La guía traía condiciones invertidas que habrían roto la app:
 
 
 ## 6. Pruebas realizadas
-Probado en dos emuladores (Pixel 9 y móvil pequeño 720x1280), sin cierres inesperados:
+Probado en dos emuladores (Pixel 9 y móvil pequeño 1080x1920), sin cierres inesperados:
 alta de prenda con foto (Photo Picker), favoritos, filtro por categoría, detalle,
 eliminar con diálogo, pestaña Hoy con datos reales de Open-Meteo, estado "Sin conexión"
 con modo avión y modo apaisado con NavigationRail y lista + ficha.
@@ -80,7 +80,7 @@ Mejoras detectadas al probar: la fila entera del RadioButton y del Checkbox es p
 y el resumen usa plurales ("1 prenda" / "2 prendas").
 
 ## 7. Diferencias con el mockup
-- El chip seleccionado no lleva ✓ (solo cambia de color); se podría añadir con `leadingIcon`.
+- El chip seleccionado lleva el ✓ como en el mockup (`leadingIcon` del `FilterChip`).
 - La temporada usa un `RadioButton` por fila en lugar de una sola fila.
 - Color y Talla son texto libre; la fecha de alta se guarda automáticamente.
 - El botón Eliminar lleva diálogo de confirmación y está en el detalle.

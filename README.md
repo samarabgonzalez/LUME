@@ -44,8 +44,7 @@ viewmodel        PrendaViewModel, DetallePrendaViewModel, HoyViewModel (+ Factor
 ```
 
 ## Diferencias respecto al mockup
-- Chip de filtro seleccionado: en el mockup lleva un ✓; en la app solo cambia de color
-  (el `FilterChip` de Material 3 no pone el ✓ por sí solo; se podría añadir con `leadingIcon`).
+- El chip seleccionado ya lleva el ✓ como en el mockup (se añade con `leadingIcon` en los `FilterChip`).
 - Temporada con `RadioButton` y una fila por opción (en el mockup van en una sola fila): en móviles
   pequeños no caben, y cada opción ocupa 48 dp para que sea fácil de pulsar.
 - Color y Talla son texto libre y la fecha de alta se guarda automáticamente (el mockup no tiene campo de fecha).
@@ -62,7 +61,7 @@ viewmodel        PrendaViewModel, DetallePrendaViewModel, HoyViewModel (+ Factor
 
 ## Capturas: mockup UT1 frente a la app real
 
-Probada en dos emuladores: **AVD 1** Pixel 9 (1080x2424) y **AVD 2** móvil pequeño (720x1280).
+Probada en dos emuladores: **AVD 1** Pixel 9 (1080x2424) y **AVD 2** móvil pequeño (1080x1920).
 
 | Pantalla | Mockup UT1 | AVD 1 | AVD 2 |
 |---|---|---|---|

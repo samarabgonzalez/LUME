@@ -27,6 +27,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -109,6 +111,10 @@ fun FilaCiudades(seleccionada: Ciudad, onCiudadClick: (Ciudad) -> Unit) {
             FilterChip(
                 selected = ciudad == seleccionada,
                 onClick = { onCiudadClick(ciudad) },
+                leadingIcon = if (ciudad == seleccionada) {
+                    // ✓ solo en el chip elegido, como en el mockup.
+                    { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                } else null,
                 label = { Text(text = ciudad.nombre) }
             )
         }

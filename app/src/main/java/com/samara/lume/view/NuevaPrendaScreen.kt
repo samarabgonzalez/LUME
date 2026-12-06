@@ -29,6 +29,8 @@ import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -198,6 +200,10 @@ fun NuevaPrendaScreen(
                 FilterChip(
                     selected = categoria == opcion,
                     onClick = { categoria = opcion },
+                    leadingIcon = if (categoria == opcion) {
+                        // ✓ solo en el chip elegido, como en el mockup.
+                        { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                    } else null,
                     label = { Text(text = opcion) }
                 )
             }
